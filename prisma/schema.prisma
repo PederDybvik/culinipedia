@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Article {
+  id                String            @id @default(cuid())
+  type              String
+  slug              String
+  title             String
+  summary           String            @db.Text
+  currentContentMd  String            @db.Text
+  currentRevisionId String?
+  sourcePath        String
+  metadata          Json?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  revisions         ArticleRevision[]
+  linksFrom         ArticleLink[]     @relation("ArticleLinksFrom")
+  linksTo           ArticleLink[]     @relation("ArticleLinksTo")
+
+  @@unique([type, slug])
+  @@index([slug])
+  @@index([type])
+}
+
+model ArticleRevision {
+  id             String   @id @default(cuid())
+  articleId      String
+  revisionNumber Int
+  contentMd      String   @db.Text
+  editSummary    String
+  editorName     String   @default("content-import")
+  createdAt      DateTime @default(now())
+  article        Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, revisionNumber])
+  @@index([articleId, createdAt])
+}
+
+model ArticleLink {
+  id              String   @id @default(cuid())
+  sourceArticleId String
+  targetArticleId String?
+  targetType      String
+  targetSlug      String
+  label           String
+  position        Int
+  createdAt       DateTime @default(now())
+  sourceArticle   Article  @relation("ArticleLinksFrom", fields: [sourceArticleId], references: [id], onDelete: Cascade)
+  targetArticle   Article? @relation("ArticleLinksTo", fields: [targetArticleId], references: [id], onDelete: SetNull)
+
+  @@unique([sourceArticleId, position])
+  @@index([sourceArticleId])
+  @@index([targetArticleId])
+  @@index([targetType, targetSlug])
+}

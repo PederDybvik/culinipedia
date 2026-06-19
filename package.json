@@ -1,0 +1,33 @@
+{
+  "name": "culinipedia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A simple culinary wiki prototype.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:start": "node scripts/start-postgres.mjs",
+    "db:stop": "podman stop culinipedia-postgres",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:seed": "prisma generate && node scripts/import-content.mjs",
+    "db:setup": "npm run db:start && npm run db:push && npm run db:seed",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "dotenv": "^17.4.2",
+    "next": "^15.3.4",
+    "pg": "^8.22.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.6",
+    "@types/react": "19.2.17",
+    "prisma": "^7.8.0",
+    "typescript": "5.8.2"
+  }
+}
